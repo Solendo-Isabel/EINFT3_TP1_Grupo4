@@ -14,13 +14,7 @@ typedef struct texto{
     lnh *cauda;
 }txt;
 
-typedef struct cursor{
-    int pos;
-    lnh *linha_atual;
-}cursor;
-
 txt *criarTexto(){
-
 txt *novo_texto = (txt *)malloc(sizeof(txt));
     if (novo_texto == NULL) { // verificação da alocação da memoria
         return NULL; 
@@ -29,17 +23,16 @@ txt *novo_texto = (txt *)malloc(sizeof(txt));
     novo_texto->cabeca = NULL;
     novo_texto->cauda = NULL;
     novo_texto->cursor = NULL;
-
     return novo_texto;
 }
 
 lnh *criarLinha( char cont[]){
-     lnh *nova_linha = malloc(sizeof(lnh));
+    if (cont == NULL) return NULL;
+    lnh *nova_linha = malloc(sizeof(lnh));
     if(nova_linha == NULL){ // verificação da alocação da memoria
         return NULL;
     }
-
-    strcpy(nova_linha->conteudo, cont);
+    snprintf(nova_linha->conteudo, sizeof(nova_linha->conteudo), "%s", cont);
     nova_linha->prox = NULL;
     nova_linha->ant = NULL;
     return nova_linha;
@@ -49,7 +42,6 @@ txt *inserirAntes(txt *t, char cont[]){
     if (t == NULL) return NULL;
     lnh *nova = criarLinha(cont);
     if(nova == NULL) return NULL;
-
     if (t->cabeca == NULL){ // verificação se o texto esta vazio
         t->cabeca = nova;
         t->cauda = nova;
@@ -75,7 +67,6 @@ txt *inserirDepois(txt *t, char cont[]){
     if (t == NULL) return NULL;
     lnh *nova = criarLinha(cont);
     if(nova == NULL) return NULL;
-
      if (t->cabeca == NULL){
         t->cabeca = nova;
         t->cauda = nova;
@@ -118,30 +109,26 @@ txt *inserir(txt *t, int ref, char cont[]){
 }
 
 lnh *moverCima(txt *t){
-    if (t == NULL || t->cursor) return NULL;
+    if (t == NULL || t->cursor == NULL) return NULL;
     if (t->cursor->ant != NULL){ // verifica se a linha anterior existe
         t->cursor = t->cursor->ant;
     }
-
     return t->cursor;
 }
 
 lnh *moverBaixo(txt *t){
-    if (t == NULL || t->cursor) return NULL;
+    if (t == NULL || t->cursor == NULL) return NULL;
     if (t->cursor->prox != NULL){ // verifica se a proxima linha existe
         t->cursor = t->cursor->prox;
     }
-
     return t->cursor;
 }
 
 txt *editarLinha(txt *t, char nov_cont[]){
-
     if (t == NULL || t->cursor == NULL || nov_cont == NULL){
         return NULL;
     }
-
-    strcpy(t->cursor->conteudo, nov_cont);
+    snprintf(t->cursor->conteudo, sizeof(t->cursor->conteudo), "%s", nov_cont);
     return t;
 
 }
@@ -150,10 +137,49 @@ txt *duplicarLinha(txt *t) {
     if (t == NULL || t->cursor == NULL) {
         return t;
     }
-    inserirDepois(t, t->cursor->conteudo);
+    char copia[100] = t->cursor->conteudo;
+    inserirDepois(t, copia);
     return t;
 }
 
 txt *trocarAdjacentes(txt *t, int ref){
-    
+    if (t == NULL || t->cursor == NULL) return NULL;
+
+    lnh *a = NULL;
+    lnh *b = NULL;
+
+    if (ref == 0) { // Trocar com linha anterior
+        if (t->cursor->ant == NULL) return t;
+        a = t->cursor->ant;
+        b = t->cursor;
+    } else if (ref == 1) { // trocar com linha a seguir
+        if (t->cursor->prox == NULL) return t;
+        a = t->cursor;
+        b = t->cursor->prox;
+    } else {
+        return t;
+    }
+
+    lnh *antes_a = a->ant;
+    lnh *depois_b = b->prox;
+
+    if (antes_a != NULL) {
+        antes_a->prox = b;
+    } else {
+        t->cabeca = b;
+    }
+
+    if (depois_b != NULL) {
+        depois_b->ant = a;
+    } else {
+        t->cauda = a;
+    }
+
+    b->ant = antes_a;
+    b->prox = a;
+    a->ant = b;
+    a->prox = depois_b;
+
+    return t;
+
 }

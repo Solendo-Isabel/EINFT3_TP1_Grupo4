@@ -4,9 +4,6 @@ typedef struct no lnh;
 // assinatura da estrutura texto
 typedef struct texto txt;
 
-// estrutura cursor
-typedef struct cursor cursor;
-
 //criar texto
 void criarTexto();
 
