@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+
 int main(void) {
     txt *editor = criarTexto();
     UndoSimples undo = {SEM_OPERACAO, NULL, NULL, NULL, NULL, NULL, NULL};

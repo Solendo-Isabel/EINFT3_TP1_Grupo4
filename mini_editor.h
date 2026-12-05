@@ -1,4 +1,4 @@
-
+#include <stddef.h>
 // Assinatura da estrutura da linha (no da lista duplamente ligada).
 typedef struct no lnh;
 
